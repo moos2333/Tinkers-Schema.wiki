@@ -4,210 +4,197 @@
 
 # Tinkers' Schema
 
-**A data-driven tool registration framework for Tinkers' Construct 2 · Minecraft 1.12.2 · Forge**
+**Make your own Tinkers' tools with JSON · Minecraft 1.12.2 · Forge**
 
 </div>
 
-Tinkers' Schema lets you define tools with **JSON files** — no Java required. Every tool it registers is a full member of the Tinkers' Construct tool system: craftable at a Tool Station or Tool Forge, repairable, modifiable, and compatible with all Tinkers' materials.
-
-**It only adds new entries. Vanilla Tinkers' Construct content is never modified.**
+> [!NOTE]
+> Write a tool as JSON in `config/tinkersschema/tools/`, restart, and craft it at the Tool Station. **No coding required.**
 
 ---
 
 ## Contents
 
-- [Features](#features)
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Tool Types](#tool-types)
-- [Configuration Reference](#configuration-reference)
-- [Abilities](#abilities)
-- [Part Types](#part-types)
-- [Stats](#stats)
-- [GUI Slots](#gui-slots)
-- [Assets](#assets)
-- [Tinker Book Pages](#tinker-book-pages)
-- [FAQ](#faq)
-- [Compatibility](#compatibility)
-- [Roadmap](#roadmap)
-- [License](#license)
-
----
-
-## Features
-
-- **No code**: one JSON file defines one tool in `config/tinkersschema/tools/`
-- **Five tool types**: sword, harvest tool, bow, thrown weapon, ammo
-- **First-class tools**: registered tools behave like native Tinkers' tools and can be modified, repaired, and documented in the book
-- **Opt-in abilities**: sweeping, tilling, path-making, charged right-click release, and shearing — all data-driven
-- **Flexible assets**: models, textures, and language files can live in the config folder, a resource pack, or Resource Loader
-- **Zero intrusion**: no reflection, no mixins, no changes to upstream registrations
+[Installation](#installation) · [Make a Tool](#make-a-tool) · [Tool Types](#tool-types) · [Abilities](#abilities) · [Field Reference](#field-reference) · [FAQ](#faq)
 
 ---
 
 ## Installation
 
-1. Install Forge for Minecraft 1.12.2
-2. Install [Tinkers' Construct 2](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct) (required)
-3. Place the Tinkers' Schema jar in `mods/`
-4. Launch once; the mod creates `config/tinkersschema/tools/`
-5. Drop your JSON tool definitions into that folder and restart
+1. Install Forge for 1.12.2 and **Tinkers' Construct 2** (required)
+2. Put the mod jar in `mods/`
+3. Launch once — `config/tinkersschema/tools/` is created automatically
+4. Add your tool JSON and restart
 
-> **Optional**: install [Resource Loader](https://www.curseforge.com/minecraft/mc-mods/resource-loader) only if you want to keep assets in `.minecraft/resources/` instead of the config folder. Both layouts can coexist.
+> [!TIP]
+> Models, textures, and language files can go in the config folder. You only need [Resource Loader](https://www.curseforge.com/minecraft/mc-mods/resource-loader) if you insist on using `.minecraft/resources/`.
 
 ---
 
-## Quick Start
+## Make a Tool
 
-Create `my_sword.json` in `config/tinkersschema/tools/`:
+Let's build a pickaxe/axe combo. Follow along once and you've got it.
+
+### 1. Write the JSON
+
+Create `pickaxe_axe.json` in `config/tinkersschema/tools/`:
 
 ```json
 {
-  "id": "tinkersschema:my_sword",
-  "tooltype": "sword",
+  "id": "tinkersschema:pickaxe_axe",
+  "tooltype": "harvest",
   "station": "table",
-  "categories": ["WEAPON"],
+  "categories": ["HARVEST"],
+  "harvestToolClass": "pickaxe",
+  "effectiveMaterials": ["ROCK", "WOOD", "ICE"],
   "parts": [
     { "type": "handle", "item": "tconstruct:tool_rod" },
-    { "type": "head",   "item": "tconstruct:sword_blade" }
+    { "type": "head",   "item": "tconstruct:axe_head" },
+    { "type": "head",   "item": "tconstruct:pick_head" }
   ],
-  "abilities": {
-    "sweep": { "radius": 1.0, "damageMultiplier": 0.33 }
+  "guiSlots": ["top", "topright", "bottomright"]
+}
+```
+
+### 2. Add the name and model
+
+Under `config/tinkersschema/resources/assets/tinkersschema/`, create:
+
+```
+lang/zh_cn.lang                              tool name and description
+models/item/tools/pickaxe_axe.tcon.json      model
+textures/items/tools/pickaxe_axe/axe.png     texture (16×16 grayscale)
+textures/items/tools/pickaxe_axe/pick.png
+textures/items/tools/pickaxe_axe/handle.png
+```
+
+`lang/zh_cn.lang`:
+
+```properties
+item.tinkersschema.pickaxe_axe.name=镐尖斧
+item.tinkersschema.pickaxe_axe.desc=兼具镐与斧的挖掘工具。\n挖掘较慢，耐久更高。
+```
+
+`models/item/tools/pickaxe_axe.tcon.json`:
+
+```json
+{
+  "loader": "tconstruct:tool",
+  "parent": "forge:item/default",
+  "textures": {
+    "layer0": "tinkersschema:items/tools/pickaxe_axe/handle",
+    "layer1": "tinkersschema:items/tools/pickaxe_axe/axe",
+    "layer2": "tinkersschema:items/tools/pickaxe_axe/pick"
   }
 }
 ```
 
-Restart and the sword appears at the Tool Station. To give it a name and model, add resource files — see [Assets](#assets).
+### 3. Restart and play
+
+The tool is now craftable at the Tool Station.
+
+> [!WARNING]
+> Changing JSON requires a **restart**. Changing textures, language, or models only needs `F3+T` in game.
+
+> [!TIP]
+> Textures are grayscale — Tinkers' colors them by part material, so one image works for every material.
 
 ---
 
 ## Tool Types
 
-| `tooltype` | Upstream base | Purpose |
-|---|---|---|
-| `sword` | `SwordCore` | Melee weapons |
-| `harvest` | `AoeToolCore` | Harvest tools with area-of-effect mining |
-| `bow` | `BowCore` | Bows |
-| `thrown` | `ProjectileCore` | Throwing weapons that spend their own durability as ammo |
-| `ammo` | `ProjectileCore` | Standalone ammo items consumed by launchers; cannot be thrown by hand |
-
----
-
-## Configuration Reference
-
-### Top-level fields
-
-| Field | Required | Default | Description |
-|---|---|---|---|
-| `id` | Yes | — | Registry name, `namespace:tool_name`; when the namespace is omitted, `tinkersschema` is used |
-| `tooltype` | Yes | — | `sword` / `harvest` / `bow` / `thrown` / `ammo` (case-insensitive) |
-| `parts` | Yes | — | Ordered list of tool parts; at least one entry |
-| `station` | No | `table` | `table` = Tool Station, `forge` = Tool Forge |
-| `categories` | No | empty | Category array; see below |
-| `modifiers` | No | upstream default | Number of modifier slots; non-negative integer |
-| `traits` | No | empty | Intrinsic trait ID array |
-| `traitColors` | No | default white | Trait name to color name/hex mapping |
-| `guiSlots` | No | automatic | Slot position per part; see [GUI Slots](#gui-slots) |
-| `repairParts` | No | `[1]` | Part indices usable for repair (0-based); out-of-range indices are dropped |
-| `repairModifiers` | No | per part | Index string to repair multiplier, e.g. `{ "0": 1.5 }` |
-| `effectiveMaterials` | `harvest` | empty | Mineable block material names; empty means the tool mines nothing, see [Part Types](#part-types) for the material table |
-| `harvestToolClass` | No | none | Harvest tool class such as `pickaxe`, `axe`, `shovel` |
-| `aoeRange` | No | `[1,1,1]` | Area-of-effect radius `[width, height, depth]` |
-| `ammo` | `bow` | automatic | Ammo item ID array; defaults to vanilla arrows plus every `ammo`/`thrown` tool |
-| `crosshair` | No | `SQUARE` | Crosshair style: `X`, `INVERSE`, `PLUS`, `T`, `SQUARE` |
-| `projectile` | `thrown`/`ammo` | `shuriken` | Projectile entity: `shuriken`, `arrow`, `bolt` |
-| `throwSpeed` | No | `2.1` | Throw launch speed |
-| `cooldown` | No | `4` | Ticks between throws |
-| `durabilityPerAmmo` | No | `10` | Durability consumed per shot/throw |
-| `stats` | No | see below | Numeric attributes |
-| `abilities` | No | none | Ability configuration; see [Abilities](#abilities) |
-
-**Available categories**: `TOOL`, `WEAPON`, `HARVEST`, `AOE`, `LAUNCHER`, `PROJECTILE`, `NO_MELEE` (case-insensitive; invalid values are ignored).
+| `tooltype` | What it makes |
+|---|---|
+| `sword` | Melee weapons |
+| `harvest` | Mining tools (optionally with area of effect) |
+| `bow` | Bows |
+| `thrown` | Throwing weapons that spend their own durability as ammo |
+| `ammo` | Ammo for bows; cannot be thrown by hand |
 
 ---
 
 ## Abilities
 
-Abilities are opt-in: adding a block enables it. All abilities apply only to this mod's own tool instances and add no overhead to vanilla or other Tinkers' content.
-
-### sweep
-
-Available on `sword`, `harvest`, `bow`, `thrown`, and `ammo`. Uses the Tinkers' Construct broadsword preconditions: recovered attack cooldown, grounded, not sprinting, not a falling attack, and enough swing movement. The attacker, main target, and same-team entities are excluded, and entities farther than 3 blocks are unaffected. Extra targets do not apply traits and cost no extra durability.
-
-| Field | Default | Description |
-|---|---|---|
-| `radius` | `1.0` | Horizontal expansion of the main target's bounding box, capped at `8.0`; vertical expansion stays at `0.25`. `1.0` matches the broadsword exactly |
-| `damageMultiplier` | `0.0` | `0.0` deals a flat 1 point of damage, as the broadsword does; values above `0` deal that fraction of the main hit, capped at `1.0` |
-
-### till / path — tilling / path-making
-
-Available on every tool type. Right-clicking a block with `till` converts dirt/grass/grass path into farmland; `path` converts grass into a grass path. Block conversion is delegated to the vanilla iron hoe and iron shovel, so other mods' hoe and shovel hooks still apply. Success fires Tinkers' Construct's `OnMattockHoe` / `OnShovelMakePath` events and costs one durability.
-
-| Field | Default | Description |
-|---|---|---|
-| `radius` | `1` | Extra blocks converted around the clicked block, capped at `4`; `0` converts only the clicked block |
-
-> With both abilities configured, conversion takes **two right-clicks**: the first turns grass into a grass path, the second tills that path into farmland. Each conversion costs one durability.
-
-### rightClick — charged release
-
-Available on `sword` and `harvest` only. `bow`, `thrown`, and `ammo` already own their right-click behavior and silently ignore this configuration. Hold right-click to charge, release to fire.
-
-- `lunge`: dash forward
-- `slam`: raytraces an entity in front; damage scales with the tool's actual attack and goes through the full trait chain (critical hits, trait damage modifiers, and hit effects all apply), costing one durability and using no attack-speed attribute modifiers
-- `boost`: leap forward while grounded
-
-| Field | Default | Description |
-|---|---|---|
-| `type` | — | `lunge` / `slam` / `boost`; any other value leaves the ability off |
-| `chargeTime` | `30` | Ticks for a full charge, capped at `72000` |
-| `minCharge` | `5` | Ticks needed before the effect fires, capped at `chargeTime` |
-| `power` | `1.0` | Effect strength multiplier, capped at `10.0` |
-| `range` | `3.2` | Reach of the `slam` raytrace, capped at `16.0` |
-| `cooldown` | `20` | Item cooldown ticks after release, capped at `600` |
-
-### shear
-
-Available on `sword` and `harvest` only. Right-click an `IShearable` entity such as a sheep to collect its drops, using the tool's fortune level and costing one durability, with swing and particle feedback.
+Add an `abilities` block in the JSON to give a tool special effects. Omit any you don't want.
 
 ```json
 "abilities": {
-  "sweep": { "radius": 1.0, "damageMultiplier": 0.33 },
-  "till": { "radius": 1 },
-  "path": { "radius": 1 },
+  "sweep":      { "radius": 1.0, "damageMultiplier": 0.33 },
+  "till":       { "radius": 1 },
+  "path":       { "radius": 1 },
   "rightClick": { "type": "lunge", "chargeTime": 20, "power": 1.0 },
-  "shear": {}
+  "shear":      {}
 }
 ```
 
+| Ability | Effect | Tools |
+|---|---|---|
+| `sweep` | Hit nearby enemies, like a broadsword | All |
+| `till` | Right-click ground to make farmland | All |
+| `path` | Right-click grass to make a grass path | All |
+| `rightClick` | Hold right-click to charge, release to fire | `sword`, `harvest` only |
+| `shear` | Right-click sheep and other shearable mobs | `sword`, `harvest` only |
+
+### Common settings
+
+**Sweep `sweep`**
+
+| Field | Default | Description |
+|---|---|---|
+| `radius` | `1.0` | Sweep reach; `1.0` matches the broadsword |
+| `damageMultiplier` | `0.0` | Damage to extra targets; `0` is a flat 1 point, like the broadsword |
+
+**Tilling / path `till` / `path`**
+
+| Field | Default | Description |
+|---|---|---|
+| `radius` | `1` | Extra blocks around the clicked one; `0` affects only that block |
+
+> With both enabled, it takes **two right-clicks**: grass → grass path → farmland.
+
+**Charged release `rightClick`**
+
+| Field | Default | Description |
+|---|---|---|
+| `type` | — | `lunge` dash / `slam` strike / `boost` leap |
+| `chargeTime` | `30` | Ticks to full charge (20 ticks = 1 second) |
+| `minCharge` | `5` | Minimum ticks before the effect fires |
+| `power` | `1.0` | Effect strength |
+| `range` | `3.2` | Reach of `slam` |
+| `cooldown` | `20` | Item cooldown ticks after release |
+
+> `slam` damage is based on the tool's own attack, and traits and critical hits apply.
+
 ---
 
-## Part Types
+## Field Reference
 
-Each `parts` entry's `type` determines which material stat slots the part supplies; `item` must be a registered Tinkers' tool part ID.
+<details>
+<summary>Common fields (click to expand)</summary>
 
-| `type` | Expanded stat slots |
-|---|---|
-| `head` | `head` |
-| `handle` | `handle` |
-| `extra` | `extra` |
-| `bowlimb` | `bow`, `head` |
-| `bowstring` | `bowstring` |
-| `arrowhead` | `head`, `projectile` |
-| `arrowshaft` | `shaft` |
-| `fletching` | `fletching` |
+| Field | Required | Description |
+|---|---|---|
+| `id` | Yes | Tool ID such as `tinkersschema:my_tool`. Without a prefix, `tinkersschema` is used |
+| `tooltype` | Yes | One of the five types |
+| `parts` | Yes | Part list, at least one entry. `type` = slot, `item` = part ID |
+| `station` | No | `table` Tool Station (default) / `forge` Tool Forge |
+| `categories` | No | `WEAPON`, `HARVEST`, `TOOL`, etc. |
+| `modifiers` | No | Number of modifier slots at the Tool Forge |
+| `traits` | No | Trait IDs the tool starts with |
+| `effectiveMaterials` | `harvest` | Mineable materials — **without this the tool mines nothing** |
+| `harvestToolClass` | No | `pickaxe` / `axe` / `shovel`, etc. |
+| `aoeRange` | No | Area mining `[width, height, depth]`, default `[1,1,1]` |
+| `repairParts` | No | Which part repairs the tool, indexed from `0` |
+| `stats` | No | Damage, durability, speed, etc. Defaults are used if omitted |
 
-`type` also accepts a raw stat slot name or a comma-separated combination such as `"head,extra"`. Unknown names are used verbatim as stat slot IDs.
+**Part `type` values**: `head`, `handle`, `extra`, `bowlimb`, `bowstring`, `arrowhead`, `arrowshaft`, `fletching`
 
-**Valid names for `effectiveMaterials`** (case-insensitive):
+**Common `effectiveMaterials` values**: `ROCK`, `WOOD`, `GRASS`, `DIRT`, `SAND`, `ICE`, `IRON`, `GLASS`, `LEAVES`, `CACTUS`, `CLAY`, `WEB` (case-insensitive)
 
-`AIR`, `GRASS`, `GROUND`, `WOOD`, `ROCK`, `IRON`, `ANVIL`, `WATER`, `LAVA`, `LEAVES`, `PLANTS`, `VINE`, `SPONGE`, `CLOTH`, `FIRE`, `SAND`, `CIRCUITS`, `CARPET`, `GLASS`, `REDSTONE_LIGHT`, `TNT`, `CORAL`, `ICE`, `PACKED_ICE`, `SNOW`, `CRAFTED_SNOW`, `CACTUS`, `CLAY`, `GOURD`, `DRAGON_EGG`, `PORTAL`, `CAKE`, `WEB`, `PISTON`, `BARRIER`, `STRUCTURE_VOID`
+</details>
 
----
-
-## Stats
-
-All fields have sensible defaults; override only what you need.
+<details>
+<summary>Stats (click to expand)</summary>
 
 | Field | Default | Description |
 |---|---|---|
@@ -215,117 +202,71 @@ All fields have sensible defaults; override only what you need.
 | `attackSpeed` | `1.6` | Attack speed |
 | `knockback` | `1.0` | Knockback |
 | `bonusAttack` | `0.0` | Bonus attack damage |
-| `attackMultiplier` | `1.0` | Attack multiplier |
 | `durabilityMultiplier` | `1.0` | Durability multiplier |
-| `repairModifier` | `1.0` | Default repair modifier |
-| `miningSpeedModifier` | `1.0` | Mining speed modifier |
+| `miningSpeedModifier` | `1.0` | Mining speed |
 | `damageCutoff` | `15.0` | Damage cutoff |
-| `drawSpeedMultiplier` | `1.0` | Draw speed multiplier (`bow`) |
-| `rangeMultiplier` | `1.0` | Range multiplier (`bow`) |
-| `bonusDamageMultiplier` | `1.0` | Bonus damage multiplier (`bow`) |
-| `baseProjectileDamage` | `0.0` | Base projectile damage (`bow`) |
-| `projectileDamageModifier` | `1.0` | Projectile damage modifier (`bow`) |
-| `baseInaccuracy` | `0.0` | Base inaccuracy (`bow`) |
-| `projectileSpeedMultiplier` | `1.0` | Projectile speed multiplier (`bow`) |
-| `drawMoveSpeed` | unset | Movement speed modifier while drawing; applied only when set |
+| `drawSpeedMultiplier` | `1.0` | Draw speed (bow) |
+| `baseProjectileDamage` | `0.0` | Arrow damage (bow) |
+| `projectileSpeedMultiplier` | `1.0` | Arrow speed (bow) |
+| `baseInaccuracy` | `0.0` | Inaccuracy (bow) |
+
+</details>
 
 ---
 
-## GUI Slots
+## Tinker Book
 
-`guiSlots` maps position by position to each part. Presets: `topleft`, `top`, `topright`, `left`, `center`, `middle`, `right`, `bottomleft`, `bottom`, `bottomright`; you can also write `"x,y"` coordinates such as `"14,60"`. Unconfigured or invalid entries fall back to automatic layout.
-
----
-
-## Assets
-
-Paths below are relative to a namespace root. The client mounts `config/tinkersschema/resources/` as a resource pack, so the namespace lives at `config/tinkersschema/resources/assets/<namespace>/`. A normal resource pack and Resource Loader's `resources/<namespace>/` layout keep working unchanged. The namespace is the one in the tool's `id`, so `tinkersschema:pickaxe_axe` reads from `assets/tinkersschema/`.
-
-The folder is mounted when the game starts and is optional: without it the mod asks for nothing and assets come from packs as before. Add it before launching, or restart after you create it.
+To show your tool in the Tinkers' book, place these under `assets/<namespace>/book/`:
 
 ```
-config/tinkersschema/resources/assets/<namespace>/
-├── lang/<locale>.lang                     tool name and description
-├── models/item/tools/<name>.tcon.json     layered tool model
-├── models/item/tools/<name>.mod.json      modifier overlay map (optional)
-└── textures/items/tools/<name>/<layer>.png  grayscale textures (16×16)
+book/index.json
+book/sections/tools.json
+book/zh_cn/tools/<tool_name>.json
 ```
 
-Translation keys are derived from the tool ID: `item.<namespace>.<name>.name` and `item.<namespace>.<name>.desc`.
-
-Textures are grayscale; Tinkers' Construct applies material colors at render time.
-
-### Modifier Overlays
-
-Tinkers' Construct indexes its own modifier textures by tool name, and those tables only list built-in tools, so a custom tool name never matches them. A `.mod.json` beside the tool model supplies the mapping — for `pickaxe_axe` that is `pickaxe_axe.mod.json`:
-
-```json
-{
-  "textures": {
-    "sharpness": "tconstruct:items/pickaxe/mod_sharpness",
-    "diamond": "tconstruct:items/pickaxe/mod_diamond"
-  }
-}
-```
-
-Keys are modifier identifiers; values are overlay textures drawn on top of the tool model. Reuse the textures of the vanilla tool the model is based on to keep the UV layout aligned. Modifiers absent from the map render without an overlay, and the file is only read while the tool model bakes.
-
----
-
-## Tinker Book Pages
-
-Place book pages under `assets/<namespace>/book/`; the mod registers a book repository automatically when tools are present. Layout:
-
-```
-assets/tinkersschema/book/
-├── index.json
-├── sections/tools.json
-└── <lang>/tools/<tool_name>.json
-```
-
-`index.json` points to sections, `sections/tools.json` lists tool pages, and `<lang>/tools/<name>.json` is the tool page in Tinkers' Construct's book format. `<lang>` values include `en_us` and `zh_cn`.
+Use the standard Tinkers' Construct book page format.
 
 ---
 
 ## FAQ
 
-**Why does my tool have no name / show as a purple-black block?**
-Resource files are missing. Add `.tcon.json`, textures, and a `.lang` file as described in [Assets](#assets), then restart.
+<details>
+<summary>Tool shows as a purple-black block / has no name</summary>
 
-**Why can't my harvest tool mine anything?**
-`harvest` requires `effectiveMaterials`; without it the mineable material set is empty. Also check that `harvestToolClass` matches your part attributes.
+Resource files are missing. Add `.tcon.json`, textures, and `.lang`, then press `F3+T`.
 
-**Why doesn't sweeping trigger?**
-Sweeping uses the broadsword preconditions: recovered cooldown, grounded, not sprinting, not a falling attack, and enough swing movement. The main target hit must succeed.
+</details>
 
-**Why does charged right-click do nothing on bows or thrown weapons?**
-Those types already own their right-click behavior (drawing, throwing) and intentionally ignore `rightClick`; the configuration is silently skipped. Supported types are `sword` and `harvest` only.
+<details>
+<summary>Mining tool won't mine anything</summary>
 
-**Why does configuring both till and path change grass to a grass path on the first click only?**
-By design: the first click turns grass into a grass path, and the second tills that path into farmland.
+`harvest` needs `effectiveMaterials`; without it there are no mineable materials. Check `harvestToolClass` too.
 
-**Can enchantments or traits affect slam damage?**
-Yes. `slam` runs the full trait chain: critical hits, trait damage modifiers, hit effects, and after-hit effects all apply.
+</details>
 
----
+<details>
+<summary>Sweep doesn't trigger</summary>
 
-## Compatibility
+Sweep uses the broadsword conditions: attack cooldown ready, on ground, not sprinting, not a falling attack, and the main target must be hit.
 
-- **Required**: Tinkers' Construct 2 (1.12.2)
-- **Optional**: Resource Loader (only when assets are kept in `.minecraft/resources/`)
-- Compatible with other mods' hoe and shovel hooks (conversion delegates to the vanilla iron hoe and shovel)
-- Compatible with `IShearable` entities, including those registered by other mods
-- Does not modify vanilla Tinkers' tools or content and registers no global event listeners
+</details>
 
----
+<details>
+<summary>Charged right-click does nothing on bows or thrown weapons</summary>
 
-## Roadmap
+Those types have their own right-click actions (drawing, throwing) and don't support `rightClick`; the setting is ignored.
 
-- Next: register custom tool parts from JSON; currently only vanilla Tinkers' parts can be used
-- Armor is not planned: Tinkers' Construct has no armor system on 1.12.2
+</details>
+
+<details>
+<summary>Both till and path are set — why does it take two clicks?</summary>
+
+By design: the first click turns grass into a grass path, the second tills the path into farmland.
+
+</details>
 
 ---
 
 ## License
 
-MIT (mod code). The ForgeDevEnv template by CleanroomMC retains its own MIT license.
+MIT.

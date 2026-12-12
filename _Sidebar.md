@@ -6,20 +6,18 @@
 
 **Tinkers' Schema**
 
-数据驱动的匠魂 2 工具注册框架
+用 JSON 自己做匠魂工具
 
 - [首页 · Home](./Home)
 - [English Documentation](./Home-EN)
 
-**快速导航 / Quick Links**
+**快速跳转 / Quick Links**
 
-- [工具类型 / Tool Types](./Home#工具类型)
-- [配置字段 / Configuration](./Home#配置文件完整字段)
-- [能力系统 / Abilities](./Home#能力系统)
-- [资源与模型 / Assets](./Home#资源与模型)
+- [做一个工具 / Make a Tool](./Home#做一个工具)
+- [能力 / Abilities](./Home#能力)
+- [字段速查 / Field Reference](./Home#字段速查)
 - [常见问题 / FAQ](./Home#常见问题)
 
-**外部链接 / External**
+**外部 / External**
 
-- [GitHub 仓库](https://github.com/moos2333/Tinkers-Schema)
-- [CurseForge · Tinkers' Construct](https://www.curseforge.com/minecraft/mc-mods/tinkers-construct)
+- [GitHub](https://github.com/moos2333/Tinkers-Schema)
