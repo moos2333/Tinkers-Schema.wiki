@@ -1,14 +1,11 @@
-<div align="center">
+English | [中文](Abilities-zh)
 
-[![中文](https://img.shields.io/badge/语言-中文-blue?style=for-the-badge)](./Abilities) [![English](https://img.shields.io/badge/Language-English-green?style=for-the-badge)](./Abilities-EN)
+# Abilities
 
-# 能力系统
+[← Overview](Home) · [Melee & Harvest →](Melee-Harvest) · [Ranged & Ammo →](Ranged-Ammo)
 
-[← 返回概览](./Home) · [近战与挖掘 →](./Melee-Harvest) · [远程与弹药 →](./Ranged-Ammo)
 
-</div>
-
-在工具 JSON 里加 `abilities` 块就能加特殊效果。不想要的不用写。
+Add an `abilities` block to a tool's JSON to give it special effects. Omit any you don't want.
 
 ```json
 "abilities": {
@@ -22,84 +19,84 @@
 
 ---
 
-## 哪些工具能用
+## Availability
 
-| 能力 | `sword` | `harvest` | `bow` | `thrown` | `ammo` |
+| Ability | `sword` | `harvest` | `bow` | `thrown` | `ammo` |
 |---|:---:|:---:|:---:|:---:|:---:|
-| `sweep` 横扫 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `till` 耕地 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `path` 草径 | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `rightClick` 蓄力 | ✅ | ✅ | — | — | — |
-| `shear` 剪羊毛 | ✅ | ✅ | — | — | — |
+| `sweep` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `till` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `path` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `rightClick` | ✅ | ✅ | — | — | — |
+| `shear` | ✅ | ✅ | — | — | — |
 
 > [!NOTE]
-> 弓和投掷武器有自己的右键操作，配了 `rightClick` 会被忽略——不会报错，但也无效。
+> Bows and thrown weapons have their own right-click actions. Setting `rightClick` on them is ignored — no error, just no effect.
 
 ---
 
-## sweep — 横扫
+## sweep
 
-攻击时同时打到周围敌人，和大剑一样。需要：攻击冷却转好、站在地上、没疾跑、不是下落攻击，且主目标要打中。
+Hits nearby enemies as you attack, like a broadsword. Requires: attack cooldown ready, on the ground, not sprinting, not a falling attack, and the main target must be hit.
 
-| 字段 | 默认 | 说明 |
+| Field | Default | Description |
 |---|---|---|
-| `radius` | `1.0` | 横扫范围，`1.0` 就是大剑的范围 |
-| `damageMultiplier` | `0.0` | 副目标伤害比例；`0` 为固定 1 点，和大剑一样 |
+| `radius` | `1.0` | Sweep reach; `1.0` matches the broadsword |
+| `damageMultiplier` | `0.0` | Damage to extra targets; `0` is a flat 1 point, like the broadsword |
 
 ---
 
-## till / path — 耕地 / 草径
+## till / path
 
-右键地面改变方块：
+Right-click the ground to change blocks:
 
-- `till`：泥土、草、草径 → 耕地
-- `path`：草 → 草径
+- `till`: dirt, grass, grass path → farmland
+- `path`: grass → grass path
 
-| 字段 | 默认 | 说明 |
+| Field | Default | Description |
 |---|---|---|
-| `radius` | `1` | 另外处理周围几格；`0` 只处理点着的那一格 |
+| `radius` | `1` | Extra blocks around the clicked one; `0` affects only that block |
 
 > [!NOTE]
-> 两个都配时是**两次右键**：第一次草 → 草径，第二次草径 → 耕地。每次各扣 1 点耐久。
+> With both enabled, it takes **two right-clicks**: grass → grass path → farmland. Each conversion costs one durability.
 
 ---
 
-## rightClick — 蓄力释放
+## rightClick — Charged Release
 
-按住右键蓄力，松手触发。只有 `sword` 和 `harvest` 支持。
+Hold right-click to charge, release to fire. Supported on `sword` and `harvest` only.
 
-| `type` | 效果 |
+| `type` | Effect |
 |---|---|
-| `lunge` | 向前突进 |
-| `slam` | 重击正前方的生物 |
-| `boost` | 站着时向前跃起 |
+| `lunge` | Dash forward |
+| `slam` | Strike the creature directly ahead |
+| `boost` | Leap forward while standing |
 
-| 字段 | 默认 | 说明 |
+| Field | Default | Description |
 |---|---|---|
-| `type` | — | `lunge` / `slam` / `boost`，其他值视为没启用 |
-| `chargeTime` | `30` | 蓄满需要的 tick 数（20 tick = 1 秒） |
-| `minCharge` | `5` | 至少蓄多久才生效 |
-| `power` | `1.0` | 效果强度 |
-| `range` | `3.2` | `slam` 能打多远 |
-| `cooldown` | `20` | 用完后的冷却 tick |
+| `type` | — | `lunge` / `slam` / `boost`; any other value leaves it off |
+| `chargeTime` | `30` | Ticks to full charge (20 ticks = 1 second) |
+| `minCharge` | `5` | Minimum ticks before the effect fires |
+| `power` | `1.0` | Effect strength |
+| `range` | `3.2` | Reach of `slam` |
+| `cooldown` | `20` | Item cooldown ticks after release |
 
 > [!TIP]
-> `slam` 的伤害按工具自身攻击力算，强化和暴击都生效。
+> `slam` damage is based on the tool's own attack, and traits and critical hits apply.
 
 ---
 
-## shear — 剪羊毛
+## shear
 
-右键羊等可剪生物收集掉落，扣 1 点耐久。工具的幸运附魔等级会影响掉落。
+Right-click sheep and other shearable mobs to collect drops, costing one durability. The tool's fortune enchantment level affects the drops.
 
-其他模组注册的可剪生物同样有效。
+Shearable mobs from other mods work too.
 
 ---
 
-## 右键冲突吗？
+## Do Right-Clicks Conflict?
 
-不冲突。右键点方块、点生物、点空气是三个不同场景，各触发对应能力，可以同时配置。
+No. Right-clicking a block, an entity, and the air are three different situations, each triggering its own ability. They can all be configured together.
 
-- 点方块 → `till` / `path`
-- 点生物 → `shear`
-- 点空气 → 按住蓄力 `rightClick`
+- Click a block → `till` / `path`
+- Click an entity → `shear`
+- Click the air → hold to charge `rightClick`

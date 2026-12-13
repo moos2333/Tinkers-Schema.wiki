@@ -1,22 +1,19 @@
-<div align="center">
+English | [中文](Melee-Harvest-zh)
 
-[![中文](https://img.shields.io/badge/语言-中文-blue?style=for-the-badge)](./Melee-Harvest) [![English](https://img.shields.io/badge/Language-English-green?style=for-the-badge)](./Melee-Harvest-EN)
+# Melee & Harvest Tools
 
-# 近战与挖掘工具
+[← Overview](Home) · [Ranged & Ammo →](Ranged-Ammo) · [Abilities →](Abilities)
 
-[← 返回概览](./Home) · [远程与弹药 →](./Ranged-Ammo) · [能力系统 →](./Abilities)
 
-</div>
-
-本栏目讲 `sword`（近战武器）和 `harvest`（挖掘工具）两种类型。通用字段见 [概览](./Home)。
+This section covers `sword` (melee weapons) and `harvest` (mining tools). Shared fields are in the [Overview](Home).
 
 ---
 
-## sword — 近战武器
+## sword — Melee Weapons
 
-用 `head` + `handle` 类部件做剑、战棍、长矛等。
+Use `head` and `handle` parts for swords, war clubs, spears, and similar weapons.
 
-### 示例：战棍
+### Example: War Club
 
 ```json
 {
@@ -38,14 +35,14 @@
 
 ---
 
-## harvest — 挖掘工具
+## harvest — Mining Tools
 
-可以做镐、斧、铲或复合工具。
+Make pickaxes, axes, shovels, or combinations.
 
 > [!IMPORTANT]
-> `harvest` **必须填 `effectiveMaterials`**，否则工具什么也挖不了。
+> `harvest` **must set `effectiveMaterials`**, or the tool will mine nothing.
 
-### 示例：镐斧
+### Example: Pickaxe-Axe
 
 ```json
 {
@@ -65,37 +62,37 @@
 }
 ```
 
-### 专属字段
+### Type-specific fields
 
-| 字段 | 默认 | 说明 |
+| Field | Default | Description |
 |---|---|---|
-| `effectiveMaterials` | 空 | 能挖的方块材质，见下表 |
-| `harvestToolClass` | 无 | `pickaxe` / `axe` / `shovel` 等 |
-| `aoeRange` | `[1,1,1]` | 范围挖掘 `[宽,高,深]` |
+| `effectiveMaterials` | empty | Mineable block materials, see below |
+| `harvestToolClass` | none | `pickaxe` / `axe` / `shovel`, etc. |
+| `aoeRange` | `[1,1,1]` | Area mining `[width, height, depth]` |
 
 <details>
-<summary>可挖材质常用值（点击展开）</summary>
+<summary>Common material values (click to expand)</summary>
 
-`ROCK`、`WOOD`、`GRASS`、`DIRT`、`SAND`、`ICE`、`PACKED_ICE`、`IRON`、`ANVIL`、`GLASS`、`LEAVES`、`PLANTS`、`CACTUS`、`CLAY`、`GOURD`、`WEB`、`PISTON`、`SNOW`、`TNT`
+`ROCK`, `WOOD`, `GRASS`, `DIRT`, `SAND`, `ICE`, `PACKED_ICE`, `IRON`, `ANVIL`, `GLASS`, `LEAVES`, `PLANTS`, `CACTUS`, `CLAY`, `GOURD`, `WEB`, `PISTON`, `SNOW`, `TNT`
 
-不区分大小写。未知值会被忽略并在日志里提示。
+Case-insensitive. Unknown values are ignored and logged.
 
 </details>
 
 ---
 
-## 加名字和模型
+## Name and Model
 
-在 `config/tinkersschema/resources/assets/tinkersschema/` 下：
+Under `config/tinkersschema/resources/assets/tinkersschema/`:
 
-`lang/zh_cn.lang`：
+`lang/zh_cn.lang`:
 
 ```properties
 item.tinkersschema.pickaxe_axe.name=镐尖斧
 item.tinkersschema.pickaxe_axe.desc=兼具镐与斧的挖掘工具。\n挖掘较慢，耐久更高。
 ```
 
-`models/item/tools/pickaxe_axe.tcon.json`：
+`models/item/tools/pickaxe_axe.tcon.json`:
 
 ```json
 {
@@ -110,14 +107,14 @@ item.tinkersschema.pickaxe_axe.desc=兼具镐与斧的挖掘工具。\n挖掘较
 }
 ```
 
-贴图放 `textures/items/tools/pickaxe_axe/`，文件名与 `textures` 里写的一致（16×16 灰度图）。
+Put textures in `textures/items/tools/pickaxe_axe/` with the filenames used in `textures` (16×16 grayscale images).
 
 > [!TIP]
-> `broken1` 是工具快坏时显示的贴图，可选。贴图用灰度，匠魂会按材料自动上色。
+> `broken1` is the texture shown when the tool is nearly broken; it's optional. Textures are grayscale — Tinkers' colors them by material.
 
-### 强化覆盖贴图
+### Modifier Overlays
 
-自定义工具名匹配不到匠魂的强化贴图表。在模型旁放同名 `.mod.json` 指定：
+Custom tool names don't match Tinkers' built-in modifier texture table. Add a `.mod.json` beside the model:
 
 ```json
 {
@@ -128,10 +125,10 @@ item.tinkersschema.pickaxe_axe.desc=兼具镐与斧的挖掘工具。\n挖掘较
 }
 ```
 
-键是强化 ID，值用模型所基于的原版工具贴图，保持 UV 对齐。
+Keys are modifier IDs; values are overlay textures from the vanilla tool your model is based on, keeping the UV layout aligned.
 
 ---
 
-## 能加什么能力
+## Abilities
 
-`sword` 和 `harvest` 支持全部五种能力，包括其他工具类型没有的 `rightClick` 蓄力和 `shear` 剪羊毛。详见 [能力系统](./Abilities)。
+`sword` and `harvest` support all five abilities, including `rightClick` charged release and `shear`, which other tool types don't have. See [Abilities](Abilities).

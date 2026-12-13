@@ -1,188 +1,184 @@
-<div align="center">
-
-[![中文](https://img.shields.io/badge/语言-中文-blue?style=for-the-badge)](./Home) [![English](https://img.shields.io/badge/Language-English-green?style=for-the-badge)](./Home-EN)
+English | [中文](Home-zh)
 
 # Tinkers' Schema
 
-**用 JSON 自己做匠魂工具 · Minecraft 1.12.2 · Forge**
-
-</div>
+**Make your own Tinkers' tools with JSON · Minecraft 1.12.2 · Forge**
 
 > [!NOTE]
-> 把工具写成 JSON 放进 `config/tinkersschema/tools/`，重启游戏，它就能在工具站里合成。**不用写代码。**
+> Write a tool as JSON in `config/tinkersschema/tools/`, restart, and craft it at the Tool Station. **No coding required.**
 
-## 栏目
+## Sections
 
-| 栏目 | 内容 |
+| Section | Covers |
 |---|---|
-| **概览**（本页） | 安装、文件放哪、通用概念、通用字段 |
-| [近战与挖掘工具](./Melee-Harvest) | 剑、镐斧等：`sword`、`harvest` |
-| [远程与弹药工具](./Ranged-Ammo) | 弓、投掷武器、箭：`bow`、`thrown`、`ammo` |
-| [能力系统](./Abilities) | 横扫、耕地、蓄力、剪羊毛等效果 |
+| **Overview** (this page) | Installation, file layout, basic concepts, shared fields |
+| [Melee & Harvest Tools](Melee-Harvest) | Swords, pickaxe-axes: `sword`, `harvest` |
+| [Ranged & Ammo Tools](Ranged-Ammo) | Bows, thrown weapons, arrows: `bow`, `thrown`, `ammo` |
+| [Abilities](Abilities) | Sweeping, tilling, charged release, shearing, and more |
 
 ---
 
-## 安装
+## Installation
 
-1. 装好 Forge（1.12.2）和 **Tinkers' Construct 2**（必需前置）
-2. 把本模组 jar 放进 `mods/`
-3. 启动一次游戏，会自动建好配置目录
-4. 按下面的目录结构放好文件，重启
+1. Install Forge for 1.12.2 and **Tinkers' Construct 2** (required)
+2. Put the mod jar in `mods/`
+3. Launch once — the config directory is created automatically
+4. Place your files as shown below and restart
 
 > [!TIP]
-> 模型、贴图、语言文件可以直接放 config 目录，不需要 Resource Loader。只有坚持用 `.minecraft/resources/` 时才需要它。
+> Models, textures, and language files can go in the config folder. You only need [Resource Loader](https://www.curseforge.com/minecraft/mc-mods/resource-loader) if you insist on using `.minecraft/resources/`.
 
 ---
 
-## 文件放哪
+## File Layout
 
 ```
 .minecraft/
 ├── config/tinkersschema/
-│   ├── tools/                          工具 JSON
-│   │   └── <工具名>.json
-│   └── resources/assets/<命名空间>/    资源文件
+│   ├── tools/                          tool JSON files
+│   │   └── <tool_name>.json
+│   └── resources/assets/<namespace>/  resources
 │       ├── lang/
 │       │   ├── zh_cn.lang
 │       │   └── en_us.lang
 │       ├── models/item/tools/
-│       │   └── <工具名>.tcon.json
-│       └── textures/items/tools/<工具名>/
-│           └── <层名>.png
-└── resources/<命名空间>/               （可选，Resource Loader 布局）
+│       │   └── <tool_name>.tcon.json
+│       └── textures/items/tools/<tool_name>/
+│           └── <layer>.png
+└── resources/<namespace>/              (optional, Resource Loader layout)
 ```
 
-**命名空间**取自工具的 `id`：`tinkersschema:pickaxe_axe` 就读 `assets/tinkersschema/`。
+The **namespace** comes from the tool's `id`: `tinkersschema:pickaxe_axe` reads from `assets/tinkersschema/`.
 
 > [!WARNING]
-> 改 JSON 要**重启游戏**。改贴图、语言、模型只需游戏内按 `F3+T` 重载资源。
+> Changing JSON requires a **restart**. Changing textures, language, or models only needs `F3+T` in game.
 
 ---
 
-## 通用概念
+## Basic Concepts
 
-| 概念 | 说明 |
+| Concept | Description |
 |---|---|
-| **部件** | 工具的组成零件，如手柄、镐头、弓臂。直接引用匠魂自带的部件 ID，不用自己创建 |
-| **材料** | 在工具站合成时给部件选的材质，决定属性和外观颜色 |
-| **特性** | 材料自带或用 `traits` 写在工具上的被动效果 |
-| **强化** | 在工具锻造台用强化物品加的效果，数量由 `modifiers` 决定 |
-| **工具站 / 锻造台** | `station: "table"` 是基础台，`"forge"` 是带强化槽的高级台 |
+| **Part** | A component of the tool, such as a handle or pick head. Reference existing Tinkers' part IDs; you don't create new ones |
+| **Material** | The material chosen for a part at the Tool Station; determines stats and color |
+| **Trait** | A passive effect from a material or written on the tool with `traits` |
+| **Modifier** | An effect added at the Tool Forge; the count is set by `modifiers` |
+| **Tool Station / Tool Forge** | `station: "table"` is the Tool Station; `"forge"` is the Tool Forge, which has modifier slots |
 
 ---
 
-## 通用字段
+## Shared Fields
 
-每种工具都要填这些。类型专属字段见对应栏目。
+Every tool uses these. Type-specific fields are in the other sections.
 
 <details>
-<summary>通用字段表（点击展开）</summary>
+<summary>Shared fields (click to expand)</summary>
 
-| 字段 | 必填 | 说明 |
+| Field | Required | Description |
 |---|---|---|
-| `id` | 是 | 工具 ID，如 `tinkersschema:my_tool`。省略前缀时用 `tinkersschema` |
-| `tooltype` | 是 | `sword`、`harvest`、`bow`、`thrown`、`ammo` |
-| `parts` | 是 | 部件列表，至少一项。每项填 `type`（部位）和 `item`（部件 ID） |
-| `station` | 否 | `table` 工具站（默认）/ `forge` 锻造台 |
-| `categories` | 否 | `WEAPON`、`HARVEST`、`TOOL`、`NO_MELEE`、`PROJECTILE` 等 |
-| `modifiers` | 否 | 锻造台的强化槽位数 |
-| `traits` | 否 | 工具自带的特性 ID 数组 |
-| `traitColors` | 否 | 特性颜色，如 `{ "sharp": "red" }` |
-| `repairParts` | 否 | 用哪个部件修复，索引从 `0` 起 |
-| `repairModifiers` | 否 | 如 `{ "1": 1.5 }` |
-| `guiSlots` | 否 | 部件在合成界面里的位置 |
-| `stats` | 否 | 数值属性，不写用默认值 |
-| `abilities` | 否 | 特殊效果，见 [能力系统](./Abilities) |
+| `id` | Yes | Tool ID such as `tinkersschema:my_tool`. Without a prefix, `tinkersschema` is used |
+| `tooltype` | Yes | `sword`, `harvest`, `bow`, `thrown`, `ammo` |
+| `parts` | Yes | Part list, at least one entry. Each has `type` (slot) and `item` (part ID) |
+| `station` | No | `table` Tool Station (default) / `forge` Tool Forge |
+| `categories` | No | `WEAPON`, `HARVEST`, `TOOL`, `NO_MELEE`, `PROJECTILE`, etc. |
+| `modifiers` | No | Number of modifier slots at the Tool Forge |
+| `traits` | No | Trait IDs the tool starts with |
+| `traitColors` | No | Trait color, e.g. `{ "sharp": "red" }` |
+| `repairParts` | No | Which part repairs the tool, indexed from `0` |
+| `repairModifiers` | No | e.g. `{ "1": 1.5 }` |
+| `guiSlots` | No | Part positions in the crafting GUI |
+| `stats` | No | Numeric attributes; defaults are used if omitted |
+| `abilities` | No | Special effects; see [Abilities](Abilities) |
 
 </details>
 
 <details>
-<summary>部件部位 type 可填值（点击展开）</summary>
+<summary>Part slot types (click to expand)</summary>
 
-| `type` | 用途 |
+| `type` | Use |
 |---|---|
-| `head` | 通用头部/刃 |
-| `handle` | 手柄 |
-| `extra` | 额外绑带/装饰 |
-| `bowlimb` | 弓臂 |
-| `bowstring` | 弓弦 |
-| `arrowhead` | 箭头 |
-| `arrowshaft` | 箭杆 |
-| `fletching` | 羽毛 |
+| `head` | General head/blade |
+| `handle` | Handle |
+| `extra` | Extra binding or decoration |
+| `bowlimb` | Bow limb |
+| `bowstring` | Bowstring |
+| `arrowhead` | Arrowhead |
+| `arrowshaft` | Arrow shaft |
+| `fletching` | Fletching |
 
 </details>
 
 <details>
-<summary>GUI 槽位 guiSlots（点击展开）</summary>
+<summary>GUI slots (click to expand)</summary>
 
-按顺序对应每个部件。可填预设：`topleft`、`top`、`topright`、`left`、`center`、`middle`、`right`、`bottomleft`、`bottom`、`bottomright`；也可写坐标如 `"14,60"`。不填自动排布。
+Positions map in order to each part. Presets: `topleft`, `top`, `topright`, `left`, `center`, `middle`, `right`, `bottomleft`, `bottom`, `bottomright`; you can also write `"x,y"` coordinates such as `"14,60"`. Omitted entries are laid out automatically.
 
 </details>
 
 ---
 
-## 数值 stats
+## Stats
 
 <details>
-<summary>常用数值（点击展开）</summary>
+<summary>Common stats (click to expand)</summary>
 
-| 字段 | 默认 | 说明 |
+| Field | Default | Description |
 |---|---|---|
-| `damagePotential` | `1.0` | 伤害潜力 |
-| `attackSpeed` | `1.6` | 攻击速度 |
-| `knockback` | `1.0` | 击退 |
-| `bonusAttack` | `0.0` | 额外攻击力 |
-| `attackMultiplier` | `1.0` | 攻击倍率 |
-| `durabilityMultiplier` | `1.0` | 耐久倍率 |
-| `repairModifier` | `1.0` | 修复倍率 |
-| `miningSpeedModifier` | `1.0` | 挖掘速度 |
-| `damageCutoff` | `15.0` | 伤害阈值 |
+| `damagePotential` | `1.0` | Damage potential |
+| `attackSpeed` | `1.6` | Attack speed |
+| `knockback` | `1.0` | Knockback |
+| `bonusAttack` | `0.0` | Bonus attack damage |
+| `attackMultiplier` | `1.0` | Attack multiplier |
+| `durabilityMultiplier` | `1.0` | Durability multiplier |
+| `repairModifier` | `1.0` | Repair modifier |
+| `miningSpeedModifier` | `1.0` | Mining speed |
+| `damageCutoff` | `15.0` | Damage cutoff |
 
-远程工具还有专属数值，见 [远程与弹药](./Ranged-Ammo)。
+Ranged tools have additional stats; see [Ranged & Ammo](Ranged-Ammo).
 
 </details>
 
 ---
 
-## 匠魂手册
+## Guide Book
 
-想让工具出现在匠魂手册里，在 `assets/<命名空间>/book/` 下放：
+To show your tool in the in-game guide book, place these under `assets/<namespace>/book/`:
 
 ```
 book/index.json
 book/sections/tools.json
-book/zh_cn/tools/<工具名>.json
+book/zh_cn/tools/<tool_name>.json
 ```
 
-格式沿用匠魂 2 的手册页面。
+Use the standard Tinkers' Construct 2 guide book page format.
 
 ---
 
-## 常见问题
+## FAQ
 
 <details>
-<summary>工具显示成紫黑块 / 没有名字？</summary>
+<summary>Tool shows as a purple-black block / has no name</summary>
 
-缺资源文件。补上 `.tcon.json`、贴图和 `.lang`，再按 `F3+T` 重载。
+Resource files are missing. Add `.tcon.json`, textures, and `.lang`, then press `F3+T`.
 
 </details>
 
 <details>
-<summary>挖掘工具挖不动东西？</summary>
+<summary>Mining tool won't mine anything</summary>
 
-`harvest` 必须填 `effectiveMaterials`，否则可挖材质是空的。同时确认 `harvestToolClass` 填对了。详见 [近战与挖掘](./Melee-Harvest)。
+`harvest` needs `effectiveMaterials`; without it there are no mineable materials. Check `harvestToolClass` too. See [Melee & Harvest](Melee-Harvest).
 
 </details>
 
 <details>
-<summary>改了 JSON 但游戏里没变化？</summary>
+<summary>Changed the JSON but nothing happened in game</summary>
 
-工具 JSON 只在启动时读取，必须重启游戏。
+Tool JSON is only read at startup; you must restart.
 
 </details>
 
 ---
 
-## 许可
+## License
 
-MIT。
+MIT.
