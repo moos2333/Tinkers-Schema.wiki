@@ -4,7 +4,7 @@
 
 用 JSON 自己做独立特性，不用写代码。
 
-每个特性一个文件，放进 `config/tinkersschema/traits/`，再把这个 `id` 加到工具配置的 `traits` 列表里：
+每个文件放一个特性，存进 `config/tinkersschema/traits/`（也可以把多个特性写成一个 JSON 数组放在同一文件），再把这个 `id` 加到工具配置的 `traits` 列表里。单特性文件可省略 `id`，直接用文件名作为 ID（`bloodlust.json` → `bloodlust`）；数组里的每个特性必须写明 `id`。
 
 ```json
 "traits": ["bloodlust"]
@@ -15,12 +15,12 @@
   "id": "bloodlust",
   "stats":      { "attackBonus": 1.0, "durabilityBonus": 100, "modifierSlots": 1 },
   "enchants":   { "minecraft:sharpness": 1 },
-  "damage":     { "condition": { "healthMin": 0.75 }, "chance": 0.5, "add": { "base": 0.4 } },
-  "knockback":  { "add": { "base": 0.5 } },
-  "mining":     { "condition": { "onGround": true }, "add": 2.0, "multiply": 1.2 },
+  "damage":     { "conditions": { "healthMin": 0.75, "chance": 0.5 }, "add": { "percent": 0.4 } },
+  "knockback":  { "add": { "percent": 0.5 } },
+  "mining":     { "conditions": { "onGround": true }, "add": 2.0, "multiply": 1.2 },
   "durability": { "multiply": 0.8 },
   "afterhit":   {
-    "condition": { "critical": true, "targetHealthMax": 0.3 },
+    "conditions": { "critical": true, "targetHealthMax": 0.3 },
     "potions": { "minecraft:poison": { "duration": 100, "amplifier": 0, "target": "target" } },
     "heal":    { "amount": 2.0, "target": "player" }
   }
@@ -40,23 +40,24 @@
 
 ## 运行期块
 
-`damage`、`knockback`、`mining`、`durability`、`afterhit` 共享 `condition` 与 `chance`。
+`damage`、`knockback`、`mining`、`durability`、`afterhit` 共用一个 `conditions` 块，其中列出的条件（包括 `chance`）需全部满足。
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
-| `condition` | — | 列出的条件需全部满足 |
-| `chance` | `1.0` | 触发概率 `0`–`1` |
+| `conditions` | — | 触发条件与概率，见下表 |
+| `conditions.chance` | `1.0` | 触发概率 `0`–`1` |
 
 数值块统一使用一条公式：
 
 ```
-result = (current + flat + base × add.base) × multiply
+result = (current + flat + base × add.percent) × multiply
 ```
 
-`add` 可写数字（即 `flat`），或 `{ "flat": ..., "base": ... }`。`base` 是工具的面板值：`damage`/`durability` 用面板伤害，`knockback` 用工具击退，`mining` 用面板挖掘速度。所以 `"add": { "base": 0.4 }` 表示加 40% 面板伤害，不会覆盖其他特性的累积结果；`"multiply": 1.4` 则是乘当前值。
+`add` 可写数字（即 `flat`），或 `{ "flat": ..., "percent": ... }`。`base` 是工具的面板值：`damage`/`durability` 用面板伤害，`knockback` 用工具击退，`mining` 用面板挖掘速度。所以 `"add": { "percent": 0.4 }` 表示加 40% 面板值，不会覆盖其他特性的累积结果；`"add": { "flat": 2.0, "percent": 0.4 }` 两者叠加；`"multiply": 1.4` 则是乘当前值（包含其他特性的加成）。（`base` 仍可作为 `percent` 的别名使用。）
 
 | 条件 | 说明 |
 |---|---|
+| `chance` | 触发概率 `0`–`1` |
 | `healthMin` / `healthMax` | 攻击者血量比例 `0`–`1` |
 | `targetHealthMin` / `targetHealthMax` | 目标血量比例 `0`–`1` |
 | `critical` | 是否暴击 |
@@ -67,8 +68,19 @@ result = (current + flat + base × add.base) × multiply
 | 字段 | 说明 |
 |---|---|
 | `potions` | 药水 ID 映射到 `{ duration, amplifier, target }`，duration 单位为 tick |
-| `heal` | 回复量（数字或 `{ amount, target }`） |
-| `healthPercent` / `healthDelta` | 按最大血量比例或直接调整血量，负值扣血 |
+| `heal` | 回复量（数字或 `{ amount, target }`），默认作用于 `player` |
+| `healthPercent` / `healthDelta` | 按最大血量比例或直接调整血量，默认作用于 `target`，负值扣血 |
+
+## 一个文件放多个特性
+
+文件顶层也可以是一个 JSON 数组，一次写多个特性。每个 `id` 仍需唯一，且不能与匠魂2已有特性冲突：
+
+```json
+[
+  { "id": "bloodlust", "stats": { "attackBonus": 1.0 } },
+  { "id": "stoneskin", "stats": { "durabilityBonus": 100 } }
+]
+```
 
 ## 名称与描述
 
