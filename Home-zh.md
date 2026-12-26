@@ -15,6 +15,7 @@
 | [近战与挖掘工具](Melee-Harvest-zh) | 剑、镐斧等：`sword`、`harvest` |
 | [远程与弹药工具](Ranged-Ammo-zh) | 弓、投掷武器、箭：`bow`、`thrown`、`ammo` |
 | [能力系统](Abilities-zh) | 横扫、耕地、蓄力、剪羊毛等效果 |
+| [自定义特性](Custom-Traits-zh) | 用 JSON 定义自己的特性 |
 
 ---
 
@@ -37,6 +38,8 @@
 ├── config/tinkersschema/
 │   ├── tools/                          工具 JSON
 │   │   └── <工具名>.json
+│   ├── traits/                         自定义特性 JSON
+│   │   └── <特性名>.json
 │   └── resources/assets/<命名空间>/    资源文件
 │       ├── lang/
 │       │   ├── zh_cn.lang

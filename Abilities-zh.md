@@ -12,12 +12,13 @@
 | 战斗 | `sweep`、`charge`（`slam`）、`offhand`、`disableShield` |
 | 机动 | `charge`（`lunge`、`boost`） |
 | 改造 | `ground` |
-| 采集 | `shear` |
+| 采集 | `harvest`、`shear` |
 
 ```json
 "abilities": {
   "sweep":         { "radius": 1.0, "damageMultiplier": 0.33 },
   "ground":        { "mode": "both", "radius": 1 },
+  "harvest":       { "radius": 1 },
   "shear":         {},
   "disableShield": {},
   "offhand":       { "damageMultiplier": 1.0 },
@@ -37,6 +38,7 @@
 |---|:---:|:---:|:---:|:---:|:---:|
 | `sweep` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `ground` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `harvest` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `charge` | ✅ | ✅ | — | — | — |
 | `offhand` | ✅ | ✅ | — | — | — |
 | `disableShield` | ✅ | ✅ | — | — | — |
@@ -124,6 +126,10 @@
 
 ## 采集
 
+### harvest — 收割作物
+
+右键成熟的作物、甘蔗或地狱疣即可收割，并自动把种子种回去，类似匠魂2的园艺镰。幸运附魔影响掉落，并触发 `OnScytheHarvest` 事件以兼容其他模组的钩子。每次收割扣 1 点耐久，全部工具类型可用。`radius` 可扩大到周围作物（上限 `4`），`0` 只处理点击的方块。
+
 ### shear — 剪羊毛
 
 右键羊等可剪生物收集掉落，扣 1 点耐久。工具的幸运附魔等级会影响掉落。其他模组注册的可剪生物同样有效。
@@ -138,7 +144,7 @@
 
 不冲突。右键点方块、点生物、点空气是三个不同场景，各触发对应能力，可以同时配置。
 
-- 点方块 → `ground`
+- 点方块 → `ground` / `harvest`（按方块类型自动匹配）
 - 点生物 → `shear`
 - 点空气 → 按住蓄力 `charge`
 

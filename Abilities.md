@@ -12,12 +12,13 @@ Add an `abilities` block to a tool's JSON to give it special effects. Omit any y
 | Combat | `sweep`, `charge` with `slam`, `offhand`, `disableShield` |
 | Mobility | `charge` with `lunge` or `boost` |
 | Terrain | `ground` |
-| Gathering | `shear` |
+| Gathering | `harvest`, `shear` |
 
 ```json
 "abilities": {
   "sweep":         { "radius": 1.0, "damageMultiplier": 0.33 },
   "ground":        { "mode": "both", "radius": 1 },
+  "harvest":       { "radius": 1 },
   "shear":         {},
   "disableShield": {},
   "offhand":       { "damageMultiplier": 1.0 },
@@ -37,6 +38,7 @@ Add an `abilities` block to a tool's JSON to give it special effects. Omit any y
 |---|:---:|:---:|:---:|:---:|:---:|
 | `sweep` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `ground` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `harvest` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `charge` | ✅ | ✅ | — | — | — |
 | `offhand` | ✅ | ✅ | — | — | — |
 | `disableShield` | ✅ | ✅ | — | — | — |
@@ -124,6 +126,10 @@ Conversion delegates to the vanilla iron hoe and iron shovel, so other mods' hoo
 
 ## Gathering
 
+### harvest
+
+Right-click a mature crop, reed or nether wart to harvest it and replant the seed automatically, like the Tinkers' Construct kama. Fortune affects the drops, and the `OnScytheHarvest` event fires so other mods' hooks still apply. One durability per harvest. Available on every tool type. `radius` extends the harvest to nearby crops (capped at `4`); `0` harvests only the clicked block.
+
 ### shear
 
 Right-click sheep and other shearable mobs to collect drops, costing one durability. The tool's fortune enchantment level affects the drops. Shearable mobs from other mods work too.
@@ -138,7 +144,7 @@ An empty block that lets the tool knock away a raised shield, like a vanilla axe
 
 No. Right-clicking a block, an entity, and the air are three different situations, each triggering its own ability. They can all be configured together.
 
-- Click a block → `ground`
+- Click a block → `ground` / `harvest` (whichever matches the block)
 - Click an entity → `shear`
 - Click the air → hold to charge `charge`
 

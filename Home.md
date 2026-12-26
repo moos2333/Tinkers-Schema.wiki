@@ -15,6 +15,7 @@ English | [中文](Home-zh)
 | [Melee & Harvest Tools](Melee-Harvest) | Swords, pickaxe-axes: `sword`, `harvest` |
 | [Ranged & Ammo Tools](Ranged-Ammo) | Bows, thrown weapons, arrows: `bow`, `thrown`, `ammo` |
 | [Abilities](Abilities) | Sweeping, tilling, charged release, shearing, and more |
+| [Custom Traits](Custom-Traits) | Define your own traits with JSON |
 
 ---
 
@@ -37,6 +38,8 @@ English | [中文](Home-zh)
 ├── config/tinkersschema/
 │   ├── tools/                          tool JSON files
 │   │   └── <tool_name>.json
+│   ├── traits/                         custom trait JSON files
+│   │   └── <trait_name>.json
 │   └── resources/assets/<namespace>/  resources
 │       ├── lang/
 │       │   ├── zh_cn.lang
